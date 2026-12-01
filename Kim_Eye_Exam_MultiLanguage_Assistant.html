@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMDU3MDcxOTQzODQ1OTEyOTk4NyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzdlZDg1NDk2YzcwZGQ1YjZfS2ltX0V5ZV9FeGFtX1NwYW5pc2hfQXNzaXN0YW50Lmh0bWwtOTA5In0sImV4cCI6MTc5NjE1MDExOSwiaWF0IjoxNzk2MTQ2NTE5LCJhbGciOiJSUzI1NiJ9.ZQ-31oDhXpot8tqdbUEoWCDqaXWxksoQGawFfJyERKcUGmXiFqdlKI_EB58O6XyKUSfu3QtxtfgB_LkJsB78MuWMthSJDzVguGA7okmcSsYfT-cYe11p80nniS7AHLgqkeaiNX5FPLTx1gvTXQCGjF1sRzPp1D_EgE3_iMMGPd537C9rGyj7F19Eep6vNBIOtLdOHzgNP5eVEbzTqrWNZjoiwlLUuD7ly-SmnLUngfhMl4hacVStH1pe603YCMcOMW8ZOQWEIMqq4oeItlh-14xxlnyowwIcyHSresJ4DQsXmx3X6kGtd5eQ6vzCSiwhE4Nc5jQaUSDeZbUIizMSaQ","c_7ed85496c70dd5b6_Kim_Eye_Exam_Spanish_Assistant.html-909")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kim's Eye Exam Multi-Language Voice &amp; Display Assistant</title>
+  <!-- Tailwind CSS for responsive dark-mode clinical UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts supporting Latin, Korean, Simplified Chinese, and Ethiopic (Amharic) scripts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Ethiopic:wght@600;700;800&amp;family=Noto+Sans+KR:wght@600;700;800&amp;family=Noto+Sans+SC:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans Ethiopic', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            clinical: {
+              bg: '#060A12',
+              panel: '#0E1626',
+              card: '#152036',
+              border: '#24334F',
+              accent: '#38BDF8',
+              amber: '#FBBF24',
+              emerald: '#34D399'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom low-glare scrollbar and active speaking glow */
+    body {
+      background-color: #060A12;
+      color: #F8FAFC;
+      font-family: 'Inter', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans Ethiopic', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .speaking-glow {
+      box-shadow: 0 0 0 2px #38BDF8, 0 0 32px rgba(56, 189, 248, 0.32);
+      border-color: #38BDF8 !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0E1626;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #24334F;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38BDF8;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, Noto Sans KR, Noto Sans SC, Noto Sans Ethiopic, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.bottom-0{bottom:0px}.bottom-24{bottom:6rem}.right-4{right:1rem}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.col-span-3{grid-column:span 3 / span 3}.col-span-6{grid-column:span 6 / span 6}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-5{margin-top:1.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-full{height:100%}.max-h-\[calc\(100vh-215px\)\]{max-height:calc(100vh - 215px)}.min-h-\[145px\]{min-height:145px}.min-h-\[420px\]{min-height:420px}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-7xl{max-width:80rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-400\/25{border-color:rgb(251 191 36 / 0.25)}.border-amber-400\/40{border-color:rgb(251 191 36 / 0.4)}.border-amber-400\/50{border-color:rgb(251 191 36 / 0.5)}.border-clinical-border{--tw-border-opacity:1;border-color:rgb(36 51 79 / var(--tw-border-opacity, 1))}.border-clinical-border\/80{border-color:rgb(36 51 79 / 0.8)}.border-emerald-400\/40{border-color:rgb(52 211 153 / 0.4)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-sky-400\/30{border-color:rgb(56 189 248 / 0.3)}.border-sky-400\/60{border-color:rgb(56 189 248 / 0.6)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-400\/20{background-color:rgb(251 191 36 / 0.2)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-black\/20{background-color:rgb(0 0 0 / 0.2)}.bg-clinical-card{--tw-bg-opacity:1;background-color:rgb(21 32 54 / var(--tw-bg-opacity, 1))}.bg-clinical-panel{--tw-bg-opacity:1;background-color:rgb(14 22 38 / var(--tw-bg-opacity, 1))}.bg-clinical-panel\/95{background-color:rgb(14 22 38 / 0.95)}.bg-emerald-400\/20{background-color:rgb(52 211 153 / 0.2)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-sky-500\/15{background-color:rgb(14 165 233 / 0.15)}.bg-sky-500\/20{background-color:rgb(14 165 233 / 0.2)}.bg-slate-600{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/95{background-color:rgb(2 6 23 / 0.95)}.bg-clinical-card\/70{background-color:rgb(21 32 54 / 0.7)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-3{padding-bottom:0.75rem}.pr-1{padding-right:0.25rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254 / var(--tw-text-opacity, 1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-900\/80{color:rgb(15 23 42 / 0.8)}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.accent-sky-400{accent-color:#38bdf8}.opacity-75{opacity:0.75}.opacity-80{opacity:0.8}.opacity-40{opacity:0.4}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sky-500\/20{--tw-shadow-color:rgb(14 165 233 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-sky-500\/25{--tw-shadow-color:rgb(14 165 233 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-100{transition-duration:100ms}.selection\:bg-sky-500 *::selection{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.selection\:text-slate-950 *::selection{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.selection\:bg-sky-500::selection{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.selection\:text-slate-950::selection{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.hover\:border-sky-400\/50:hover{border-color:rgb(56 189 248 / 0.5)}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-emerald-500\/25:hover{background-color:rgb(16 185 129 / 0.25)}.hover\:bg-sky-400:hover{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-500\/30:hover{background-color:rgb(14 165 233 / 0.3)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-clinical-card:hover{--tw-bg-opacity:1;background-color:rgb(21 32 54 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-sky-400:focus{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:min-h-\[185px\]{min-height:185px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:0.5rem}.sm\:gap-2\.5{gap:0.625rem}.sm\:gap-3{gap:0.75rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline-flex{display:inline-flex}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:inline{display:inline}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.lg\:text-\[3\.15rem\]{font-size:3.15rem}}</style></head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950">
+
+  <!-- NON-INTRUSIVE TOAST NOTIFICATION -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-24 right-4 z-50 max-w-sm bg-slate-900/95 border border-sky-400/60 text-sky-100 px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-md transition-all hidden">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0"></span>
+      <p id="toastMessage" class="text-sm font-medium">Auto-Run pause timer set to 3 seconds.</p>
+    </div>
+  </div>
+
+  <!-- TOP BAR: APP TITLE, 5-LANGUAGE TOGGLE BAR & OFFLINE DOWNLOAD -->
+  <header class="bg-clinical-panel/95 border-b border-clinical-border sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- App Title & Shortcut Hint -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Eye Exam Voice &amp; Display Assistant</h1>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Kim's Exam Room
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">
+              <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-amber-300">1–5</kbd> Language •
+              <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-sky-300">Space</kbd> Speak •
+              <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-sky-300">↓</kbd> Next •
+              <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-amber-300">A</kbd> Auto-Run
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Controls: Gender (Spanish/French), Voice Settings, Offline Download -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="genderToggleGroup" class="flex items-center bg-slate-900 border border-clinical-border rounded-xl p-1 opacity-40" title="Sets technician gender in Spanish &amp; French">
+            <button id="btnGenderMale" onclick="setGender('male')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950">
+              Male
+            </button>
+            <button id="btnGenderFemale" onclick="setGender('female')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
+              Female
+            </button>
+          </div>
+
+          <button onclick="toggleSettingsPanel()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-clinical-card hover:bg-slate-800 text-slate-200 border border-clinical-border transition-all">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            <span class="hidden sm:inline">Voice &amp; Timer</span>
+          </button>
+
+          <button onclick="downloadOfflineHTML()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20 transition-all" title="Save this entire app as a standalone HTML file to run 100% offline">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            <span>Download Offline HTML</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PROMINENT 5-LANGUAGE TOGGLE BAR (PILL BUTTONS + KEYS 1-5) -->
+      <nav aria-label="Patient Language Selector" class="grid grid-cols-5 gap-1.5 sm:gap-2.5 bg-slate-950 p-1.5 rounded-2xl border border-clinical-border">
+        <button id="langBtn-es" onclick="setLanguage('es')" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-full text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-slate-400 text-[11px] font-mono">1</span>
+          <span class="truncate">Spanish</span>
+          <span class="hidden lg:inline text-xs opacity-80 font-normal">Español</span>
+        </button>
+
+        <button id="langBtn-fr" onclick="setLanguage('fr')" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-full text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-slate-400 text-[11px] font-mono">2</span>
+          <span class="truncate">French</span>
+          <span class="hidden lg:inline text-xs opacity-75 font-normal">Français</span>
+        </button>
+
+        <button id="langBtn-ko" onclick="setLanguage('ko')" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-full text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-slate-400 text-[11px] font-mono">3</span>
+          <span class="truncate">Korean</span>
+          <span class="hidden lg:inline text-xs opacity-75 font-normal">한국어</span>
+        </button>
+
+        <button id="langBtn-zh" onclick="setLanguage('zh')" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-full text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-slate-400 text-[11px] font-mono">4</span>
+          <span class="truncate">Chinese</span>
+          <span class="hidden lg:inline text-xs opacity-75 font-normal">中文</span>
+        </button>
+
+        <button id="langBtn-am" onclick="setLanguage('am')" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow-md">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/20 text-slate-950 text-[11px] font-mono font-bold">5</span>
+          <span class="truncate">Ethiopian</span>
+          <span class="hidden lg:inline text-xs opacity-75 font-normal">አማርኛ</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- COLLAPSIBLE VOICE & PAUSE TIMER DRAWER -->
+    <div id="settingsPanel" class="hidden border-t border-clinical-border bg-slate-950/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-clinical-panel p-3.5 rounded-2xl border border-clinical-border space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="voiceSelect" id="voiceSelectLabel" class="text-xs font-bold uppercase tracking-wider text-sky-400">Device Voice (Ethiopian)</label>
+            <button onclick="speakCurrent()" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 font-semibold">Test Voice</button>
+          </div>
+          <select id="voiceSelect" onchange="onVoiceChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400"><option value="">No built-in Ethiopian voice (am-ET)</option></select>
+          <div>
+            <div class="flex justify-between text-xs text-slate-400 mb-1">
+              <span>Speech Speed</span>
+              <span id="rateValueLabel" class="font-semibold text-white">0.90x (Clear &amp; Calm)</span>
+            </div>
+            <input id="rateSlider" type="range" min="0.65" max="1.20" step="0.05" value="0.90" oninput="updateRateLabel()" class="w-full accent-sky-400 cursor-pointer">
+          </div>
+        </div>
+
+        <div class="bg-clinical-panel p-3.5 rounded-2xl border border-clinical-border space-y-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400 block">Hands-Free Auto-Run Pause Timer</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-300 mr-1">Pause between steps:</span>
+            <button onclick="setAutoDelay(3)" id="delayPreset-3" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">3s</button>
+            <button onclick="setAutoDelay(5)" id="delayPreset-5" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">5s</button>
+            <button onclick="setAutoDelay(8)" id="delayPreset-8" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">8s</button>
+            <button onclick="setAutoDelay(12)" id="delayPreset-12" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">12s</button>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Click <strong>Auto-Run Sequence (A)</strong>, then press <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Alt+Tab</kbd> back to your full-screen eye scanner. The assistant will automatically read each step aloud.
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: LEFT ACTIVE PATIENT CARD + RIGHT 13-STEP SCRIPT LIST -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT COLUMN: MAIN ACTIVE CARD & CONTROLS (7 Columns) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- MAIN ACTIVE DISPLAY CARD (High-contrast across-the-room readability) -->
+      <div id="activeDisplayCard" class="bg-clinical-panel border-2 border-clinical-border rounded-3xl p-5 sm:p-8 transition-all relative overflow-hidden">
+        <!-- Top Meta Row: Step Number, Active Language Pill, Speech Status -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="stepBadge" class="px-3.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs sm:text-sm font-extrabold tracking-wide">STEP 3 OF 13</span>
+            <span id="activeLangBadge" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300">አማርኛ (Amharic) (Ethiopian)</span>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-400">
+            <span id="speakingDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span id="speakingStatusText" class="text-amber-300 font-semibold">Visual Display Mode</span>
+          </div>
+        </div>
+
+        <!-- Missing TTS Voice Banner (Graceful fallback without errors) -->
+        <div id="noVoiceWarningBanner" class="mb-4 bg-amber-500/15 border border-amber-400/50 rounded-2xl px-4 py-3 flex items-start gap-3 text-xs sm:text-sm text-amber-200">
+          <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <div>
+            <p id="noVoiceWarningText" class="font-semibold text-amber-200">No built-in voice on this device for Ethiopian — show screen to patient or read the pronunciation guide below.</p>
+          </div>
+        </div>
+
+        <!-- Auto-Run Progress Bar (Shown when Auto-Run Sequence is active) -->
+        <div id="autoProgressContainer" class="hidden mb-4 bg-slate-900/95 border border-amber-400/40 rounded-2xl p-3">
+          <div class="flex items-center justify-between text-xs font-bold text-amber-300 mb-1.5">
+            <span>Auto-Run Active — Safe to Alt+Tab to Eye Scanner</span>
+            <span id="autoCountdownText">Speaking...</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="autoProgressBar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- LARGE NATIVE SCRIPT PHRASE FOR PATIENT -->
+        <div class="min-h-[145px] sm:min-h-[185px] flex flex-col justify-center">
+          <p id="activeTargetText" class="text-3xl sm:text-5xl lg:text-[3.15rem] font-extrabold text-white leading-tight tracking-tight">ይህ ምርመራ የዓይንዎን የውስጥ ክፍል ፎቶ ለማንሳት ነው።</p>
+        </div>
+
+        <!-- PHONETIC ENGLISH PRONUNCIATION GUIDE + ENGLISH REFERENCE -->
+        <div class="mt-5 pt-4 border-t border-clinical-border/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-900/90 border border-amber-400/25 rounded-2xl px-3.5 py-2.5">
+            <span class="text-[11px] uppercase tracking-wider font-bold text-amber-400 block">Pronunciation Guide</span>
+            <p id="phoneticHint" class="text-xs sm:text-sm text-amber-100 font-semibold mt-0.5 leading-snug">Yih mirmera ye-ayinwon ye-wist kifil foto lemansat new.</p>
+          </div>
+          <div class="bg-slate-900/60 border border-slate-800 rounded-2xl px-3.5 py-2.5">
+            <span class="text-[11px] uppercase tracking-wider font-bold text-slate-400 block">English Reference</span>
+            <p id="activeEnglishText" class="text-sm sm:text-base font-semibold text-sky-200 mt-0.5 leading-snug">This is a test to get the image from the back of your eyes.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRIMARY NAVIGATION & AUTO-RUN CONTROLS -->
+      <div class="grid grid-cols-12 gap-2.5 sm:gap-3">
+        <!-- Previous (Up) -->
+        <button onclick="prevStep()" class="col-span-3 bg-clinical-card hover:bg-slate-800 active:scale-[0.99] border border-clinical-border rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center gap-1 text-slate-200 transition-all">
+          <div class="flex items-center gap-1 font-bold text-xs sm:text-sm">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path>
+            </svg>
+            <span>Previous</span>
+          </div>
+          <span class="text-[11px] text-slate-400 font-mono">Key: Up (↑)</span>
+        </button>
+
+        <!-- Big Speak Now (Space) -->
+        <button onclick="speakCurrent()" class="col-span-6 bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 rounded-2xl py-3.5 px-4 flex flex-col items-center justify-center gap-1 shadow-lg shadow-sky-500/25 transition-all">
+          <div class="flex items-center gap-2 font-extrabold text-base sm:text-xl">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+            </svg>
+            <span>Speak Now</span>
+          </div>
+          <span class="text-xs font-bold text-slate-900/80 font-mono">Press SPACE</span>
+        </button>
+
+        <!-- Next & Speak (Down) -->
+        <button onclick="nextStep()" class="col-span-3 bg-clinical-card hover:bg-slate-800 active:scale-[0.99] border border-clinical-border rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center gap-1 text-slate-200 transition-all">
+          <div class="flex items-center gap-1 font-bold text-xs sm:text-sm">
+            <span>Next &amp; Speak</span>
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </div>
+          <span class="text-[11px] text-slate-400 font-mono">Key: Down (↓)</span>
+        </button>
+      </div>
+
+      <!-- AUTO-RUN SEQUENCE BAR WITH ADJUSTABLE PAUSE TIMER (3s, 5s, 8s) -->
+      <div class="bg-clinical-panel border border-clinical-border rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <button id="btnAutoPlay" onclick="toggleAutoPlay()" class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/50 transition-all">
+          <span id="autoPlayDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="autoPlayLabel">Auto-Run Sequence (A)</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400">Pause Timer:</span>
+          <div class="flex items-center bg-slate-900 border border-clinical-border rounded-xl p-1">
+            <button onclick="setAutoDelay(3)" id="quickDelay-3" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition-all">3s</button>
+            <button onclick="setAutoDelay(5)" id="quickDelay-5" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">5s</button>
+            <button onclick="setAutoDelay(8)" id="quickDelay-8" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">8s</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: FULL 13-STEP EXAM SCRIPT LIST (5 Columns) -->
+    <aside class="lg:col-span-5 bg-clinical-panel border border-clinical-border rounded-3xl p-4 flex flex-col max-h-[calc(100vh-215px)] min-h-[420px]">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-clinical-border">
+        <div>
+          <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">13-Step Exam Script</h2>
+          <p class="text-xs text-slate-400">Click any step to jump &amp; speak immediately</p>
+        </div>
+        <button onclick="jumpToStep(0, true)" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold transition-all">
+          Restart (Step 1)
+        </button>
+      </div>
+
+      <div id="phraseListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1"><div id="phrase-item-0" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              1
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                ስሜ ኪም ይባላል፣ እኔ የዓይን ምርመራ ባለሙያ ነኝ።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                My name is Kim, I am a technician.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-1" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              2
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                ዓይንዎን ስካን ላደርግ ነው።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                I am going to scan your eyes.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-2" class="p-3 rounded-2xl bg-sky-500/15 border-2 border-sky-400 cursor-pointer transition-all shadow-md">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-sky-400 text-slate-950">
+              3
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-white leading-snug">
+                ይህ ምርመራ የዓይንዎን የውስጥ ክፍል ፎቶ ለማንሳት ነው።
+              </p>
+              <p class="text-xs text-sky-200 mt-0.5">
+                This is a test to get the image from the back of your eyes.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-3" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              4
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                ለመጨረስ ወደ 3 ደቂቃ ያህል ይወስዳል።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                It takes around 3 minutes to finish.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-4" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              5
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                በጣም ጥሩ።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Very good.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-5" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              6
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                ከቻሉ ዓይንዎን በደንብ ይክፈቱ።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Open wide if you can.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-6" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              7
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                ቀዩን መስመር ሳይሆን ሰማያዊውን ክብ በቀጥታ ይመልከቱ።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Look directly at the blue circle, not the red line.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-7" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              8
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                አሁን ሰማያዊውን ክብ ወደ ግራ ይከተሉ፣
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Now, follow the blue circle to the left,
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-8" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              9
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                ወደ ቀኝ።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                to the right.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-9" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              10
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                እባክዎ ከቻሉ ዓይንዎን አያንቀሳቅሱ እና አይርገብግቡ።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Please, don't move your eye and don't blink your eye if you can.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-10" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              11
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                በጣም ፈጣን ምርመራ ነው።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                It is a very fast test.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-11" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              12
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                ልንጨርስ ነው።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Almost done.
+              </p>
+            </div>
+          </div>
+        </div><div id="phrase-item-12" class="p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 bg-slate-800 text-slate-300">
+              13
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-100 leading-snug">
+                አመሰግናለሁ።
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Thank you.
+              </p>
+            </div>
+          </div>
+        </div></div>
+    </aside>
+
+  </main>
+
+  <!-- PINNED BOTTOM QUICK REFLEX BAR (T, W, B, L, R, G) -->
+  <section aria-label="Quick Reflex Bar" class="sticky bottom-0 z-30 bg-clinical-panel/95 border-t border-clinical-border backdrop-blur-md py-2.5 px-3 sm:px-6 shadow-2xl">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+          Quick Reflex Bar (Speaks Instantly in Active Language • Keeps Current Step)
+        </span>
+        <span class="hidden sm:inline text-[11px] text-slate-400 font-mono">Keys: T • W • B • L • R • G</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <!-- [T] Try again -->
+        <button onclick="triggerQuickCue('T')" class="text-left bg-amber-500/15 hover:bg-amber-500/25 active:scale-[0.98] border border-amber-400/40 rounded-xl px-3 py-2 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">Try again</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[11px] font-mono font-bold">T</kbd>
+          </div>
+          <p id="cuePreview-T" class="text-xs font-semibold text-white truncate mt-0.5">አይጨነቁ፣ እንደገና እንሞክራለን።</p>
+        </button>
+
+        <!-- [W] Open wide -->
+        <button onclick="triggerQuickCue('W')" class="text-left bg-clinical-card hover:bg-slate-800 active:scale-[0.98] border border-clinical-border hover:border-sky-400/50 rounded-xl px-3 py-2 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Open wide</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[11px] font-mono font-bold">W</kbd>
+          </div>
+          <p id="cuePreview-W" class="text-xs font-semibold text-white truncate mt-0.5">ከቻሉ ዓይንዎን በደንብ ይክፈቱ።</p>
+        </button>
+
+        <!-- [B] Don't blink -->
+        <button onclick="triggerQuickCue('B')" class="text-left bg-clinical-card hover:bg-slate-800 active:scale-[0.98] border border-clinical-border hover:border-sky-400/50 rounded-xl px-3 py-2 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Don't blink</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[11px] font-mono font-bold">B</kbd>
+          </div>
+          <p id="cuePreview-B" class="text-xs font-semibold text-white truncate mt-0.5">እባክዎ አይርገብግቡ።</p>
+        </button>
+
+        <!-- [L] Left -->
+        <button onclick="triggerQuickCue('L')" class="text-left bg-clinical-card hover:bg-slate-800 active:scale-[0.98] border border-clinical-border hover:border-sky-400/50 rounded-xl px-3 py-2 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Left</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[11px] font-mono font-bold">L</kbd>
+          </div>
+          <p id="cuePreview-L" class="text-xs font-semibold text-white truncate mt-0.5">ወደ ግራ ይመልከቱ።</p>
+        </button>
+
+        <!-- [R] Right -->
+        <button onclick="triggerQuickCue('R')" class="text-left bg-clinical-card hover:bg-slate-800 active:scale-[0.98] border border-clinical-border hover:border-sky-400/50 rounded-xl px-3 py-2 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-sky-300">Right</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 text-[11px] font-mono font-bold">R</kbd>
+          </div>
+          <p id="cuePreview-R" class="text-xs font-semibold text-white truncate mt-0.5">ወደ ቀኝ ይመልከቱ።</p>
+        </button>
+
+        <!-- [G] Very good -->
+        <button onclick="triggerQuickCue('G')" class="text-left bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-[0.98] border border-emerald-400/40 rounded-xl px-3 py-2 transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-300">Very good</span>
+            <kbd class="px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-200 text-[11px] font-mono font-bold">G</kbd>
+          </div>
+          <p id="cuePreview-G" class="text-xs font-semibold text-white truncate mt-0.5">በጣም ጥሩ!</p>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * Kim's Eye Exam Multi-Language Voice & Display Assistant
+     * Self-contained offline application supporting:
+     * 1. Spanish (es-ES / es-US / es-MX)
+     * 2. French (fr-FR / fr-CA)
+     * 3. Korean (ko-KR)
+     * 4. Chinese (zh-CN - Simplified Mandarin)
+     * 5. Ethiopian (am-ET - Amharic)
+     */
+
+    const LANGUAGES = {
+      es: {
+        code: 'es',
+        name: 'Spanish',
+        nativeName: 'Español',
+        defaultLocale: 'es-US',
+        langPrefixes: ['es'],
+        preferredLocales: ['es-us', 'es-mx', 'es-es', 'es-419'],
+        hasGender: true
+      },
+      fr: {
+        code: 'fr',
+        name: 'French',
+        nativeName: 'Français',
+        defaultLocale: 'fr-FR',
+        langPrefixes: ['fr'],
+        preferredLocales: ['fr-fr', 'fr-ca'],
+        hasGender: true
+      },
+      ko: {
+        code: 'ko',
+        name: 'Korean',
+        nativeName: '한국어',
+        defaultLocale: 'ko-KR',
+        langPrefixes: ['ko'],
+        preferredLocales: ['ko-kr'],
+        hasGender: false
+      },
+      zh: {
+        code: 'zh',
+        name: 'Chinese',
+        nativeName: '中文',
+        defaultLocale: 'zh-CN',
+        langPrefixes: ['zh'],
+        preferredLocales: ['zh-cn', 'cmn', 'zh-tw', 'zh-hk'],
+        hasGender: false
+      },
+      am: {
+        code: 'am',
+        name: 'Ethiopian',
+        nativeName: 'አማርኛ (Amharic)',
+        defaultLocale: 'am-ET',
+        langPrefixes: ['am'],
+        preferredLocales: ['am-et', 'am'],
+        hasGender: false
+      }
+    };
+
+    // Exact 13-Step Exam Script across all 5 languages with English phonetic pronunciation guides
+    const EXAM_STEPS = [
+      {
+        id: 'step1',
+        en: 'My name is Kim, I am a technician.',
+        es: {
+          male: 'Me llamo Kim, soy técnico.',
+          female: 'Me llamo Kim, soy técnica.',
+          phoneticMale: 'meh YAH-moh Kim, soy TEK-nee-koh',
+          phoneticFemale: 'meh YAH-moh Kim, soy TEK-nee-kah'
+        },
+        fr: {
+          male: 'Je m’appelle Kim, je suis technicien.',
+          female: 'Je m’appelle Kim, je suis technicienne.',
+          phoneticMale: 'zhuh mah-PEL Kim, zhuh swee tek-nee-SYEN',
+          phoneticFemale: 'zhuh mah-PEL Kim, zhuh swee tek-nee-SYEN'
+        },
+        ko: {
+          text: '제 이름은 킴이고, 검사 담당자입니다.',
+          phonetic: 'jeh ee-reum-eun Kim-ee-go, geom-sa dam-dang-ja-im-ni-da'
+        },
+        zh: {
+          text: '我叫Kim，我是检查技师。',
+          phonetic: 'Wǒ jiào Kim, wǒ shì jiǎnchá jìshī.'
+        },
+        am: {
+          text: 'ስሜ ኪም ይባላል፣ እኔ የዓይን ምርመራ ባለሙያ ነኝ።',
+          phonetic: 'Sime Kim yibalal, ine ye-ayin mirmera balemuya negn.'
+        }
+      },
+      {
+        id: 'step2',
+        en: 'I am going to scan your eyes.',
+        es: {
+          text: 'Le voy a hacer un escaneo de los ojos.',
+          phonetic: 'leh boy ah ah-SER oon es-kah-NEH-oh deh lohs OH-hohs'
+        },
+        fr: {
+          text: 'Je vais scanner vos yeux.',
+          phonetic: 'zhuh vay skah-NAY voh zyuh'
+        },
+        ko: {
+          text: '눈 스캔 검사를 진행하겠습니다.',
+          phonetic: 'noon seu-kaen geom-sa-reul jin-haeng-ha-get-seum-ni-da'
+        },
+        zh: {
+          text: '我现在要为您的眼睛做扫描。',
+          phonetic: 'Wǒ xiànzài yào wèi nín de yǎnjīng zuò sǎomiáo.'
+        },
+        am: {
+          text: 'ዓይንዎን ስካን ላደርግ ነው።',
+          phonetic: 'Ayinwon scan laderg new.'
+        }
+      },
+      {
+        id: 'step3',
+        en: 'This is a test to get the image from the back of your eyes.',
+        es: {
+          text: 'Esta prueba es para tomar una foto de la parte de atrás de sus ojos.',
+          phonetic: 'ES-tah PWEH-bah ehs PAH-rah toh-MAHR OO-nah FOH-toh deh lah PAHR-teh deh ah-TRAHS deh soos OH-hohs'
+        },
+        fr: {
+          text: 'Cet examen sert à prendre une photo du fond de vos yeux.',
+          phonetic: 'set eg-zah-MEN sair ah PRAHN-druh oon foh-TOH doo fohn duh voh zyuh'
+        },
+        ko: {
+          text: '이 검사는 눈 안쪽의 사진을 찍는 검사입니다.',
+          phonetic: 'ee geom-sa-neun noon an-jjok-eui sa-jin-eul jjik-neun geom-sa-im-ni-da'
+        },
+        zh: {
+          text: '这项检查是为了拍摄您眼底的照片。',
+          phonetic: 'Zhè xiàng jiǎnchá shì wèile pāishè nín yǎndǐ de zhàopiàn.'
+        },
+        am: {
+          text: 'ይህ ምርመራ የዓይንዎን የውስጥ ክፍል ፎቶ ለማንሳት ነው።',
+          phonetic: 'Yih mirmera ye-ayinwon ye-wist kifil foto lemansat new.'
+        }
+      },
+      {
+        id: 'step4',
+        en: 'It takes around 3 minutes to finish.',
+        es: {
+          text: 'Toma alrededor de 3 minutos.',
+          phonetic: 'TOH-mah ahl-reh-deh-DOHR deh trehs mee-NOO-tohs'
+        },
+        fr: {
+          text: 'Cela prend environ 3 minutes.',
+          phonetic: 'suh-LAH prahn ahn-vee-ROHN twah mee-NOOT'
+        },
+        ko: {
+          text: '끝나는 데 약 3분 정도 걸립니다.',
+          phonetic: 'kkeut-na-neun deh yak sam-boon jeong-do geol-lim-ni-da'
+        },
+        zh: {
+          text: '大约需要3分钟完成。',
+          phonetic: 'Dàyuē xūyào sān fēnzhōng wánchéng.'
+        },
+        am: {
+          text: 'ለመጨረስ ወደ 3 ደቂቃ ያህል ይወስዳል።',
+          phonetic: 'Lemecheres wede 3 dekika yahil yiwesdal.'
+        }
+      },
+      {
+        id: 'step5',
+        en: 'Very good.',
+        es: {
+          text: 'Muy bien.',
+          phonetic: 'mwee byehn'
+        },
+        fr: {
+          text: 'Très bien.',
+          phonetic: 'tray BYEN'
+        },
+        ko: {
+          text: '아주 잘하셨어요.',
+          phonetic: 'ah-joo jal-ha-syeot-seo-yo'
+        },
+        zh: {
+          text: '非常好。',
+          phonetic: 'Fēicháng hǎo.'
+        },
+        am: {
+          text: 'በጣም ጥሩ።',
+          phonetic: 'Betam tiru.'
+        }
+      },
+      {
+        id: 'step6',
+        en: 'Open wide if you can.',
+        es: {
+          text: 'Abra bien los ojos, si puede.',
+          phonetic: 'AH-brah byehn lohs OH-hohs, see PWEH-deh'
+        },
+        fr: {
+          text: 'Ouvrez grand les yeux, si vous pouvez.',
+          phonetic: 'oo-VRAY grahn lay zyuh, see voo poo-VAY'
+        },
+        ko: {
+          text: '가능하시면 눈을 크게 떠 주세요.',
+          phonetic: 'ga-neung-ha-si-myeon noon-eul keu-geh tteo joo-seh-yo'
+        },
+        zh: {
+          text: '如果可以，请把眼睛睁大。',
+          phonetic: 'Rúguǒ kěyǐ, qǐng bǎ yǎnjīng zhēng dà.'
+        },
+        am: {
+          text: 'ከቻሉ ዓይንዎን በደንብ ይክፈቱ።',
+          phonetic: 'Kechalu ayinwon bedenb yikfetu.'
+        }
+      },
+      {
+        id: 'step7',
+        en: 'Look directly at the blue circle, not the red line.',
+        es: {
+          text: 'Mire directo al círculo azul, no a la línea roja.',
+          phonetic: 'MEE-reh dee-REK-toh ahl SEER-koo-loh ah-SOOL, noh ah lah LEE-neh-ah ROH-hah'
+        },
+        fr: {
+          text: 'Regardez directement le cercle bleu, pas la ligne rouge.',
+          phonetic: 'ruh-gar-DAY dee-rek-tuh-MAHN luh SER-kluh bluh, pah lah LEEN-yuh roozh'
+        },
+        ko: {
+          text: '빨간 선이 아니라 파란 원을 똑바로 보세요.',
+          phonetic: 'ppal-gan seon-ee a-ni-ra pa-ran won-eul ttok-ba-ro bo-seh-yo'
+        },
+        zh: {
+          text: '请直视蓝色圆圈，不要看红线。',
+          phonetic: 'Qǐng zhíshì lánsè yuánquān, bùyào kàn hóngxiàn.'
+        },
+        am: {
+          text: 'ቀዩን መስመር ሳይሆን ሰማያዊውን ክብ በቀጥታ ይመልከቱ።',
+          phonetic: 'Keyun mesmer sayhon semayawiwin kib beketita yimelketu.'
+        }
+      },
+      {
+        id: 'step8',
+        en: 'Now, follow the blue circle to the left,',
+        es: {
+          text: 'Ahora, siga el círculo azul hacia la izquierda,',
+          phonetic: 'ah-OH-rah, SEE-gah ehl SEER-koo-loh ah-SOOL AH-syah lah ees-KYEHR-dah'
+        },
+        fr: {
+          text: 'Maintenant, suivez le cercle bleu vers la gauche,',
+          phonetic: 'man-tuh-NAHN, swee-VAY luh SER-kluh bluh vair lah gohsh'
+        },
+        ko: {
+          text: '이제 파란 원을 따라 왼쪽을 보세요,',
+          phonetic: 'ee-jeh pa-ran won-eul tta-ra wen-jjok-eul bo-seh-yo'
+        },
+        zh: {
+          text: '现在，请跟着蓝色圆圈向左看，',
+          phonetic: 'Xiànzài, qǐng gēnzhe lánsè yuánquān xiàng zuǒ kàn,'
+        },
+        am: {
+          text: 'አሁን ሰማያዊውን ክብ ወደ ግራ ይከተሉ፣',
+          phonetic: 'Ahun semayawiwin kib wede gira yiketelu,'
+        }
+      },
+      {
+        id: 'step9',
+        en: 'to the right.',
+        es: {
+          text: 'hacia la derecha.',
+          phonetic: 'AH-syah lah deh-REH-chah'
+        },
+        fr: {
+          text: 'vers la droite.',
+          phonetic: 'vair lah drwaht'
+        },
+        ko: {
+          text: '오른쪽을 보세요.',
+          phonetic: 'oh-reun-jjok-eul bo-seh-yo'
+        },
+        zh: {
+          text: '向右看。',
+          phonetic: 'xiàng yòu kàn.'
+        },
+        am: {
+          text: 'ወደ ቀኝ።',
+          phonetic: 'wede kegn.'
+        }
+      },
+      {
+        id: 'step10',
+        en: "Please, don't move your eye and don't blink your eye if you can.",
+        es: {
+          text: 'Por favor, no mueva el ojo ni parpadee, si puede.',
+          phonetic: 'pohr fah-BOHR, noh MWEH-bah ehl OH-hoh nee pahr-pah-DEH-eh, see PWEH-deh'
+        },
+        fr: {
+          text: 'S’il vous plaît, ne bougez pas l’œil et ne clignez pas des yeux, si vous pouvez.',
+          phonetic: 'seel voo PLAY, nuh boo-ZHAY pah luhy ay nuh kleen-YAY pah day zyuh, see voo poo-VAY'
+        },
+        ko: {
+          text: '가능하시면 눈을 움직이지 마시고 깜빡이지 마세요.',
+          phonetic: 'ga-neung-ha-si-myeon noon-eul oom-jik-ee-ji ma-si-go kkam-ppak-ee-ji ma-seh-yo'
+        },
+        zh: {
+          text: '如果可以，请不要转动眼睛，也不要眨眼。',
+          phonetic: 'Rúguǒ kěyǐ, qǐng bùyào zhuǎndòng yǎnjīng, yě bùyào zhǎyǎn.'
+        },
+        am: {
+          text: 'እባክዎ ከቻሉ ዓይንዎን አያንቀሳቅሱ እና አይርገብግቡ።',
+          phonetic: 'Ebakwo kechalu ayinwon ayankesaksu ina ayirgebgibu.'
+        }
+      },
+      {
+        id: 'step11',
+        en: 'It is a very fast test.',
+        es: {
+          text: 'Es una prueba muy rápida.',
+          phonetic: 'ehs OO-nah PWEH-bah mwee RAH-pee-dah'
+        },
+        fr: {
+          text: 'C’est un examen très rapide.',
+          phonetic: 'say tun eg-zah-MEN tray rah-PEED'
+        },
+        ko: {
+          text: '아주 빠른 검사입니다.',
+          phonetic: 'ah-joo ppa-reun geom-sa-im-ni-da'
+        },
+        zh: {
+          text: '这项检查非常快。',
+          phonetic: 'Zhè xiàng jiǎnchá fēicháng kuài.'
+        },
+        am: {
+          text: 'በጣም ፈጣን ምርመራ ነው።',
+          phonetic: 'Betam fetan mirmera new.'
+        }
+      },
+      {
+        id: 'step12',
+        en: 'Almost done.',
+        es: {
+          text: 'Ya casi terminamos.',
+          phonetic: 'yah KAH-see tehr-mee-NAH-mohs'
+        },
+        fr: {
+          text: 'C’est presque terminé.',
+          phonetic: 'say PRES-kuh ter-mee-NAY'
+        },
+        ko: {
+          text: '거의 다 끝났습니다.',
+          phonetic: 'geo-eui da kkeut-nat-seum-ni-da'
+        },
+        zh: {
+          text: '马上就好了。',
+          phonetic: 'Mǎshàng jiù hǎo le.'
+        },
+        am: {
+          text: 'ልንጨርስ ነው።',
+          phonetic: 'Lincheris new.'
+        }
+      },
+      {
+        id: 'step13',
+        en: 'Thank you.',
+        es: {
+          text: 'Gracias.',
+          phonetic: 'GRAH-syahs'
+        },
+        fr: {
+          text: 'Merci.',
+          phonetic: 'mer-SEE'
+        },
+        ko: {
+          text: '감사합니다.',
+          phonetic: 'gam-sa-ham-ni-da'
+        },
+        zh: {
+          text: '谢谢。',
+          phonetic: 'Xièxie.'
+        },
+        am: {
+          text: 'አመሰግናለሁ።',
+          phonetic: 'Ameseginalehu.'
+        }
+      }
+    ];
+
+    // 6 Quick Reflex Bar phrases across all 5 languages
+    const QUICK_CUES = {
+      T: {
+        en: "Don't worry, let's try again.",
+        es: { text: 'No se preocupe, intentamos otra vez.', phonetic: 'noh seh preh-oh-KOO-peh, een-tehn-TAH-mohs OH-trah behs' },
+        fr: { text: 'Ne vous inquiétez pas, on réessaie.', phonetic: 'nuh voo zan-kyay-TAY pah, ohn ray-eh-SAY' },
+        ko: { text: '걱정하지 마세요, 다시 해 볼게요.', phonetic: 'geok-jeong-ha-ji ma-seh-yo, da-si hae bol-geh-yo' },
+        zh: { text: '别担心，我们再试一次。', phonetic: 'Bié dānxīn, wǒmen zài shì yīcì.' },
+        am: { text: 'አይጨነቁ፣ እንደገና እንሞክራለን።', phonetic: 'Ayicheneku, indegena inmokiralen.' }
+      },
+      W: {
+        en: 'Open wide if you can.',
+        es: { text: 'Abra bien los ojos, si puede.', phonetic: 'AH-brah byehn lohs OH-hohs, see PWEH-deh' },
+        fr: { text: 'Ouvrez grand les yeux, si vous pouvez.', phonetic: 'oo-VRAY grahn lay zyuh, see voo poo-VAY' },
+        ko: { text: '가능하시면 눈을 크게 떠 주세요.', phonetic: 'ga-neung-ha-si-myeon noon-eul keu-geh tteo joo-seh-yo' },
+        zh: { text: '如果可以，请把眼睛睁大。', phonetic: 'Rúguǒ kěyǐ, qǐng bǎ yǎnjīng zhēng dà.' },
+        am: { text: 'ከቻሉ ዓይንዎን በደንብ ይክፈቱ።', phonetic: 'Kechalu ayinwon bedenb yikfetu.' }
+      },
+      B: {
+        en: "Please don't blink.",
+        es: { text: 'Por favor, no parpadee.', phonetic: 'pohr fah-BOHR, noh pahr-pah-DEH-eh' },
+        fr: { text: 'S’il vous plaît, ne clignez pas des yeux.', phonetic: 'seel voo PLAY, nuh kleen-YAY pah day zyuh' },
+        ko: { text: '깜빡이지 마세요.', phonetic: 'kkam-ppak-ee-ji ma-seh-yo' },
+        zh: { text: '请不要眨眼。', phonetic: 'Qǐng bùyào zhǎyǎn.' },
+        am: { text: 'እባክዎ አይርገብግቡ።', phonetic: 'Ebakwo ayirgebgibu.' }
+      },
+      L: {
+        en: 'Look to the left.',
+        es: { text: 'Mire hacia la izquierda.', phonetic: 'MEE-reh AH-syah lah ees-KYEHR-dah' },
+        fr: { text: 'Regardez vers la gauche.', phonetic: 'ruh-gar-DAY vair lah gohsh' },
+        ko: { text: '왼쪽을 보세요.', phonetic: 'wen-jjok-eul bo-seh-yo' },
+        zh: { text: '请向左看。', phonetic: 'Qǐng xiàng zuǒ kàn.' },
+        am: { text: 'ወደ ግራ ይመልከቱ።', phonetic: 'Wede gira yimelketu.' }
+      },
+      R: {
+        en: 'Look to the right.',
+        es: { text: 'Mire hacia la derecha.', phonetic: 'MEE-reh AH-syah lah deh-REH-chah' },
+        fr: { text: 'Regardez vers la droite.', phonetic: 'ruh-gar-DAY vair lah drwaht' },
+        ko: { text: '오른쪽을 보세요.', phonetic: 'oh-reun-jjok-eul bo-seh-yo' },
+        zh: { text: '请向右看。', phonetic: 'Qǐng xiàng yòu kàn.' },
+        am: { text: 'ወደ ቀኝ ይመልከቱ።', phonetic: 'Wede kegn yimelketu.' }
+      },
+      G: {
+        en: 'Very good!',
+        es: { text: '¡Muy bien!', phonetic: 'mwee byehn' },
+        fr: { text: 'Très bien !', phonetic: 'tray BYEN' },
+        ko: { text: '아주 잘하셨어요!', phonetic: 'ah-joo jal-ha-syeot-seo-yo' },
+        zh: { text: '非常好！', phonetic: 'Fēicháng hǎo!' },
+        am: { text: 'በጣም ጥሩ!', phonetic: 'Betam tiru!' }
+      }
+    };
+
+    // Application State
+    let currentLang = 'es';
+    let currentIndex = 0;
+    let gender = 'male';
+    let allSystemVoices = [];
+    let filteredVoices = [];
+    let selectedVoicesByLang = {};
+    let speechRate = 0.90;
+    let autoDelaySeconds = 5;
+
+    // Auto-Run State
+    let isAutoPlaying = false;
+    let autoTimerInterval = null;
+
+    const STORAGE_KEY = 'kim_eye_exam_multilang_v3';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      refreshSystemVoices();
+      if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = refreshSystemVoices;
+      }
+      applyLanguageUI(false);
+      updateDelayPresetUI();
+      setupKeyboardShortcuts();
+    });
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved.currentLang && LANGUAGES[saved.currentLang]) {
+          currentLang = saved.currentLang;
+        }
+        gender = saved.gender || 'male';
+        selectedVoicesByLang = saved.selectedVoicesByLang || {};
+        speechRate = typeof saved.speechRate === 'number' ? saved.speechRate : 0.90;
+        autoDelaySeconds = typeof saved.autoDelaySeconds === 'number' ? saved.autoDelaySeconds : 5;
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+
+      applyGenderUI();
+      const rateEl = document.getElementById('rateSlider');
+      if (rateEl) {
+        rateEl.value = speechRate;
+        updateRateLabel(false);
+      }
+    }
+
+    function savePreferences() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentLang,
+          gender,
+          selectedVoicesByLang,
+          speechRate,
+          autoDelaySeconds
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function setLanguage(langCode, shouldSpeak = false) {
+      if (!LANGUAGES[langCode]) return;
+      if (isAutoPlaying) stopAutoPlay();
+      currentLang = langCode;
+      savePreferences();
+      applyLanguageUI(shouldSpeak);
+    }
+
+    function applyLanguageUI(shouldSpeak = false) {
+      const langMeta = LANGUAGES[currentLang];
+
+      // Update 5-Language Toggle Bar pill buttons
+      Object.keys(LANGUAGES).forEach((code) => {
+        const btn = document.getElementById(`langBtn-${code}`);
+        if (!btn) return;
+        const badge = btn.querySelector('span:first-child');
+        if (code === currentLang) {
+          btn.className = 'flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow-md';
+          if (badge) badge.className = 'inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/20 text-slate-950 text-[11px] font-mono font-bold';
+        } else {
+          btn.className = 'flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-full text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800';
+          if (badge) badge.className = 'inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-slate-400 text-[11px] font-mono';
+        }
+      });
+
+      // Dim gender toggle for non-gendered languages
+      const genderGroup = document.getElementById('genderToggleGroup');
+      if (genderGroup) {
+        genderGroup.classList.toggle('opacity-40', !langMeta.hasGender);
+      }
+
+      document.getElementById('activeLangBadge').textContent = `${langMeta.nativeName} (${langMeta.name})`;
+      document.getElementById('voiceSelectLabel').textContent = `Device Voice (${langMeta.name})`;
+
+      populateVoicesForCurrentLang();
+
+      // Update Quick Reflex Bar previews
+      Object.keys(QUICK_CUES).forEach((key) => {
+        const previewEl = document.getElementById(`cuePreview-${key}`);
+        if (previewEl && QUICK_CUES[key][currentLang]) {
+          previewEl.textContent = QUICK_CUES[key][currentLang].text;
+        }
+      });
+
+      renderPhraseList();
+      updateActiveDisplay();
+
+      if (shouldSpeak) {
+        speakCurrent();
+      }
+    }
+
+    function refreshSystemVoices() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        allSystemVoices = window.speechSynthesis.getVoices() || [];
+      } catch (e) {
+        allSystemVoices = [];
+      }
+      populateVoicesForCurrentLang();
+    }
+
+    function populateVoicesForCurrentLang() {
+      const select = document.getElementById('voiceSelect');
+      const warningBanner = document.getElementById('noVoiceWarningBanner');
+      const warningText = document.getElementById('noVoiceWarningText');
+      const langMeta = LANGUAGES[currentLang];
+
+      if (!('speechSynthesis' in window)) {
+        warningBanner.classList.remove('hidden');
+        warningText.textContent = `No built-in voice on this device for ${langMeta.name} — show screen to patient or read the pronunciation guide below.`;
+        return;
+      }
+
+      filteredVoices = allSystemVoices.filter((v) => {
+        const vLang = (v.lang || '').toLowerCase();
+        return langMeta.langPrefixes.some((prefix) => vLang.startsWith(prefix));
+      });
+
+      filteredVoices.sort((a, b) => {
+        const score = (v) => {
+          let s = 0;
+          const name = (v.name || '').toLowerCase();
+          const lang = (v.lang || '').toLowerCase();
+          if (name.includes('natural') || name.includes('google') || name.includes('microsoft')) s += 10;
+          if (langMeta.preferredLocales.some((loc) => lang.includes(loc))) s += 5;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+
+      select.innerHTML = '';
+
+      if (filteredVoices.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = `No built-in ${langMeta.name} voice (${langMeta.defaultLocale})`;
+        select.appendChild(opt);
+
+        warningBanner.classList.remove('hidden');
+        warningText.textContent = `No built-in voice on this device for ${langMeta.name} — show screen to patient or read the pronunciation guide below.`;
+      } else {
+        warningBanner.classList.add('hidden');
+        filteredVoices.forEach((voice) => {
+          const opt = document.createElement('option');
+          opt.value = voice.voiceURI;
+          opt.textContent = `${voice.name} (${voice.lang})`;
+          select.appendChild(opt);
+        });
+
+        const savedURI = selectedVoicesByLang[currentLang];
+        if (savedURI && filteredVoices.some((v) => v.voiceURI === savedURI)) {
+          select.value = savedURI;
+        } else {
+          select.value = filteredVoices[0].voiceURI;
+          selectedVoicesByLang[currentLang] = filteredVoices[0].voiceURI;
+        }
+      }
+    }
+
+    function onVoiceChange() {
+      const select = document.getElementById('voiceSelect');
+      if (select && select.value) {
+        selectedVoicesByLang[currentLang] = select.value;
+        savePreferences();
+      }
+    }
+
+    function getStepTargetText(step) {
+      const langData = step[currentLang];
+      if (!langData) return '';
+      if (step.id === 'step1' && (currentLang === 'es' || currentLang === 'fr')) {
+        return gender === 'female' ? langData.female : langData.male;
+      }
+      return langData.text || '';
+    }
+
+    function getStepPhoneticText(step) {
+      const langData = step[currentLang];
+      if (!langData) return '';
+      if (step.id === 'step1' && (currentLang === 'es' || currentLang === 'fr')) {
+        return gender === 'female' ? langData.phoneticFemale : langData.phoneticMale;
+      }
+      return langData.phonetic || '';
+    }
+
+    function setGender(newGender) {
+      gender = newGender;
+      applyGenderUI();
+      savePreferences();
+      renderPhraseList();
+      updateActiveDisplay();
+      if (currentIndex === 0 && LANGUAGES[currentLang].hasGender) {
+        speakCurrent();
+      }
+    }
+
+    function applyGenderUI() {
+      const btnM = document.getElementById('btnGenderMale');
+      const btnF = document.getElementById('btnGenderFemale');
+      if (gender === 'male') {
+        btnM.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950';
+        btnF.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+      } else {
+        btnF.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950';
+        btnM.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white';
+      }
+    }
+
+    /**
+     * Speak text using Web Speech API with graceful fallback when no TTS voice is installed
+     */
+    function speakText(textToSpeak, onDoneCallback = null) {
+      const langMeta = LANGUAGES[currentLang];
+      const dot = document.getElementById('speakingDot');
+      const statusText = document.getElementById('speakingStatusText');
+
+      if (!('speechSynthesis' in window) || filteredVoices.length === 0) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        statusText.textContent = 'Visual Display Mode';
+        statusText.className = 'text-amber-300 font-semibold';
+        if (typeof onDoneCallback === 'function') {
+          setTimeout(onDoneCallback, 1200);
+        }
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = langMeta.defaultLocale;
+        utterance.rate = speechRate;
+        utterance.pitch = 1.0;
+
+        const chosenURI = selectedVoicesByLang[currentLang];
+        const chosenVoice = filteredVoices.find((v) => v.voiceURI === chosenURI) || filteredVoices[0];
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+          utterance.lang = chosenVoice.lang;
+        }
+
+        const card = document.getElementById('activeDisplayCard');
+
+        utterance.onstart = () => {
+          card.classList.add('speaking-glow');
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping';
+          statusText.textContent = `Speaking ${langMeta.name}...`;
+          statusText.className = 'text-sky-300 font-bold';
+        };
+
+        utterance.onend = () => {
+          card.classList.remove('speaking-glow');
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          statusText.textContent = 'Ready';
+          statusText.className = 'text-slate-400';
+          if (typeof onDoneCallback === 'function') {
+            onDoneCallback();
+          }
+        };
+
+        utterance.onerror = () => {
+          card.classList.remove('speaking-glow');
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600';
+          statusText.textContent = 'Ready';
+          if (typeof onDoneCallback === 'function') {
+            onDoneCallback();
+          }
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        if (typeof onDoneCallback === 'function') {
+          onDoneCallback();
+        }
+      }
+    }
+
+    function speakCurrent(onDoneCallback = null) {
+      const step = EXAM_STEPS[currentIndex];
+      if (!step) return;
+      updateActiveDisplay();
+      speakText(getStepTargetText(step), onDoneCallback);
+    }
+
+    function nextStep() {
+      if (currentIndex < EXAM_STEPS.length - 1) {
+        currentIndex++;
+        renderPhraseList();
+        speakCurrent();
+      } else {
+        speakCurrent();
+        showToast('Reached Step 13 (Thank you).');
+      }
+    }
+
+    function prevStep() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderPhraseList();
+        speakCurrent();
+      } else {
+        speakCurrent();
+      }
+    }
+
+    function jumpToStep(index, shouldSpeak = true) {
+      if (index < 0 || index >= EXAM_STEPS.length) return;
+      currentIndex = index;
+      renderPhraseList();
+      updateActiveDisplay();
+      if (shouldSpeak) {
+        speakCurrent();
+      }
+    }
+
+    function triggerQuickCue(key) {
+      const cueObj = QUICK_CUES[key.toUpperCase()];
+      if (!cueObj || !cueObj[currentLang]) return;
+
+      const localizedCue = cueObj[currentLang];
+      const targetEl = document.getElementById('activeTargetText');
+      const enEl = document.getElementById('activeEnglishText');
+      const phEl = document.getElementById('phoneticHint');
+      const badgeEl = document.getElementById('stepBadge');
+
+      badgeEl.textContent = `QUICK CUE [${key.toUpperCase()}] • Step ${currentIndex + 1} Paused`;
+      badgeEl.className = 'px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs sm:text-sm font-extrabold tracking-wide';
+      targetEl.textContent = localizedCue.text;
+      enEl.textContent = cueObj.en;
+      phEl.textContent = localizedCue.phonetic;
+
+      speakText(localizedCue.text, () => {
+        setTimeout(() => {
+          updateActiveDisplay();
+        }, 700);
+      });
+    }
+
+    function updateActiveDisplay() {
+      const step = EXAM_STEPS[currentIndex];
+      if (!step) return;
+
+      const badgeEl = document.getElementById('stepBadge');
+      badgeEl.textContent = `STEP ${currentIndex + 1} OF ${EXAM_STEPS.length}`;
+      badgeEl.className = 'px-3.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 text-xs sm:text-sm font-extrabold tracking-wide';
+
+      document.getElementById('activeTargetText').textContent = getStepTargetText(step);
+      document.getElementById('activeEnglishText').textContent = step.en;
+      document.getElementById('phoneticHint').textContent = getStepPhoneticText(step);
+
+      const activeItem = document.getElementById(`phrase-item-${currentIndex}`);
+      if (activeItem) {
+        activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function renderPhraseList() {
+      const container = document.getElementById('phraseListContainer');
+      container.innerHTML = '';
+
+      EXAM_STEPS.forEach((step, idx) => {
+        const isActive = idx === currentIndex;
+        const item = document.createElement('div');
+        item.id = `phrase-item-${idx}`;
+        item.onclick = () => {
+          if (isAutoPlaying) stopAutoPlay();
+          jumpToStep(idx, true);
+        };
+
+        item.className = isActive
+          ? 'p-3 rounded-2xl bg-sky-500/15 border-2 border-sky-400 cursor-pointer transition-all shadow-md'
+          : 'p-3 rounded-2xl bg-clinical-card/70 hover:bg-clinical-card border border-clinical-border cursor-pointer transition-all';
+
+        item.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${
+              isActive ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-300'
+            }">
+              ${idx + 1}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold ${isActive ? 'text-white' : 'text-slate-100'} leading-snug">
+                ${escapeHTML(getStepTargetText(step))}
+              </p>
+              <p class="text-xs ${isActive ? 'text-sky-200' : 'text-slate-400'} mt-0.5">
+                ${escapeHTML(step.en)}
+              </p>
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    /**
+     * Hands-Free Auto-Run Sequence Mode
+     */
+    function toggleAutoPlay() {
+      if (isAutoPlaying) {
+        stopAutoPlay();
+      } else {
+        startAutoPlay();
+      }
+    }
+
+    function startAutoPlay() {
+      isAutoPlaying = true;
+      const btn = document.getElementById('btnAutoPlay');
+      const dot = document.getElementById('autoPlayDot');
+      const label = document.getElementById('autoPlayLabel');
+      const progressBox = document.getElementById('autoProgressContainer');
+
+      btn.className = 'flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/25 transition-all';
+      dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-950 animate-ping';
+      label.textContent = 'Stop Auto-Run (A)';
+      progressBox.classList.remove('hidden');
+
+      showToast(`Auto-Run started (${autoDelaySeconds}s pause). Safe to Alt+Tab to your scanner.`);
+      runAutoStep();
+    }
+
+    function stopAutoPlay() {
+      isAutoPlaying = false;
+      clearInterval(autoTimerInterval);
+      autoTimerInterval = null;
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+
+      const btn = document.getElementById('btnAutoPlay');
+      const dot = document.getElementById('autoPlayDot');
+      const label = document.getElementById('autoPlayLabel');
+      const progressBox = document.getElementById('autoProgressContainer');
+
+      btn.className = 'flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/50 transition-all';
+      dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+      label.textContent = 'Auto-Run Sequence (A)';
+      progressBox.classList.add('hidden');
+    }
+
+    function runAutoStep() {
+      if (!isAutoPlaying) return;
+      clearInterval(autoTimerInterval);
+
+      const countdownEl = document.getElementById('autoCountdownText');
+      const barEl = document.getElementById('autoProgressBar');
+      countdownEl.textContent = `Speaking ${LANGUAGES[currentLang].name}...`;
+      barEl.style.width = '100%';
+
+      speakCurrent(() => {
+        if (!isAutoPlaying) return;
+
+        if (currentIndex >= EXAM_STEPS.length - 1) {
+          stopAutoPlay();
+          showToast('Auto-Run finished all 13 steps!');
+          return;
+        }
+
+        const totalMs = autoDelaySeconds * 1000;
+        const startTime = Date.now();
+
+        autoTimerInterval = setInterval(() => {
+          if (!isAutoPlaying) {
+            clearInterval(autoTimerInterval);
+            return;
+          }
+          const elapsed = Date.now() - startTime;
+          const remaining = Math.max(0, totalMs - elapsed);
+          const pct = (remaining / totalMs) * 100;
+
+          countdownEl.textContent = `Next step in ${Math.ceil(remaining / 1000)}s...`;
+          barEl.style.width = `${pct}%`;
+
+          if (remaining <= 0) {
+            clearInterval(autoTimerInterval);
+            currentIndex++;
+            renderPhraseList();
+            runAutoStep();
+          }
+        }, 100);
+      });
+    }
+
+    function setAutoDelay(seconds) {
+      autoDelaySeconds = seconds;
+      updateDelayPresetUI();
+      savePreferences();
+      showToast(`Auto-Run pause timer set to ${seconds} seconds.`);
+    }
+
+    function updateDelayPresetUI() {
+      [3, 5, 8, 12].forEach((sec) => {
+        const quickBtn = document.getElementById(`quickDelay-${sec}`);
+        if (quickBtn) {
+          quickBtn.className = sec === autoDelaySeconds
+            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 transition-all'
+            : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+        }
+        const drawerBtn = document.getElementById(`delayPreset-${sec}`);
+        if (drawerBtn) {
+          drawerBtn.className = sec === autoDelaySeconds
+            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950'
+            : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        }
+      });
+    }
+
+    function setupKeyboardShortcuts() {
+      const langKeys = { '1': 'es', '2': 'fr', '3': 'ko', '4': 'zh', '5': 'am' };
+
+      window.addEventListener('keydown', (e) => {
+        const tag = e.target.tagName.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+        const key = e.key;
+
+        if (langKeys[key]) {
+          e.preventDefault();
+          const targetLang = langKeys[key];
+          setLanguage(targetLang, false);
+          showToast(`Language: ${LANGUAGES[targetLang].name} (${LANGUAGES[targetLang].nativeName})`);
+          return;
+        }
+
+        if (key === ' ' || key === 'Enter') {
+          e.preventDefault();
+          if (isAutoPlaying) stopAutoPlay();
+          speakCurrent();
+          return;
+        }
+
+        if (key === 'ArrowDown' || key === 'ArrowRight') {
+          e.preventDefault();
+          if (isAutoPlaying) stopAutoPlay();
+          nextStep();
+          return;
+        }
+
+        if (key === 'ArrowUp' || key === 'ArrowLeft') {
+          e.preventDefault();
+          if (isAutoPlaying) stopAutoPlay();
+          prevStep();
+          return;
+        }
+
+        const upper = key.toUpperCase();
+        if (upper === 'A') {
+          e.preventDefault();
+          toggleAutoPlay();
+          return;
+        }
+
+        if (QUICK_CUES[upper]) {
+          e.preventDefault();
+          triggerQuickCue(upper);
+        }
+      });
+    }
+
+    function toggleSettingsPanel() {
+      document.getElementById('settingsPanel').classList.toggle('hidden');
+    }
+
+    function updateRateLabel(shouldSave = true) {
+      const val = parseFloat(document.getElementById('rateSlider').value);
+      speechRate = val;
+      let tag = 'Clear & Calm';
+      if (val <= 0.80) tag = 'Slow';
+      else if (val >= 1.05) tag = 'Fast';
+      document.getElementById('rateValueLabel').textContent = `${val.toFixed(2)}x (${tag})`;
+      if (shouldSave) savePreferences();
+    }
+
+    /**
+     * Download self-contained HTML file so Kim can run it 100% offline on PC, tablet, or phone
+     */
+    function downloadOfflineHTML() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Kim_Eye_Exam_MultiLanguage_Assistant.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast('Downloaded Kim_Eye_Exam_MultiLanguage_Assistant.html for offline use!');
+      } catch (err) {
+        showToast('Press Ctrl+S (or Cmd+S) to save this page offline.');
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3400);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+
+</body></html>
